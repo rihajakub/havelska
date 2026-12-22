@@ -280,16 +280,33 @@ export async function replaceAirbnbStays(stays: Stay[]) {
   await writeData(data);
 }
 
-export async function updateStayGuests(id: string, guests: number) {
+export async function updateStayGuests(id: string, guests: number, createLink = false) {
   if (!Number.isInteger(guests) || guests < 1 || guests > 4)
     throw new Error("Počet hostů musí být 1 až 4.");
   const data = await readData();
   const stay = data.stays.find((candidate) => candidate.id === id);
   if (!stay) throw new Error("Pobyt nebyl nalezen.");
+  const registration = (data.checkInRegistrations ?? []).find(item => item.stayId === id);
+  const recordedGuests = registration?.encryptedGuests
+    ? (JSON.parse(decryptCheckInData(registration.encryptedGuests)) as CheckInGuest[]).length
+    : 0;
+  if (guests < recordedGuests)
+    throw new Error("Počet hostů nemůže být nižší než počet uložených záznamů v domovní knize.");
   stay.guests = guests;
   stay.preparationGuests = guests >= 3 ? 4 : 2;
   stay.guestCountManuallySet = true;
   if (stay.note === "Výchozí příprava pro 4 – ověřit v Airbnb") stay.note = "";
+  if (registration) {
+    registration.expectedGuestCount = guests;
+    if (recordedGuests === guests) {
+      registration.submittedAt ??= new Date().toISOString();
+    } else {
+      registration.submittedAt = undefined;
+      registration.reportedAt = undefined;
+    }
+  } else if (createLink) {
+    data.checkInRegistrations = [...(data.checkInRegistrations ?? []), newCheckInRegistration(stay)];
+  }
   await writeData(data);
 }
 
@@ -410,28 +427,27 @@ export async function updateStayTaxExemption(id: string, exemptGuests: number) {
 const tokenHash = (token: string) =>
   createHash("sha256").update(token).digest("hex");
 
-export async function createCheckInRegistration(stayId: string) {
-  const data = await readData();
-  const stay = data.stays.find((candidate) => candidate.id === stayId);
-  if (!stay) throw new Error("Pobyt nebyl nalezen.");
-  const existing = (data.checkInRegistrations ?? []).find(item => item.stayId === stayId);
-  if (existing) return existing;
+function newCheckInRegistration(stay: Stay): CheckInRegistration {
   const token = randomBytes(32).toString("base64url");
-  const registration: CheckInRegistration = {
+  return {
     id: randomUUID(),
-    stayId,
+    stayId: stay.id,
     tokenHash: tokenHash(token),
     encryptedToken: encryptCheckInData(token),
     createdAt: new Date().toISOString(),
     expiresAt: `${stay.checkOut}T23:59:59.999Z`,
     expectedGuestCount: Math.min(4, Math.max(1, stay.guests)),
   };
-  data.checkInRegistrations = [
-    ...(data.checkInRegistrations ?? []).filter(
-      (item) => item.stayId !== stayId,
-    ),
-    registration,
-  ];
+}
+
+export async function createCheckInRegistration(stayId: string) {
+  const data = await readData();
+  const stay = data.stays.find((candidate) => candidate.id === stayId);
+  if (!stay) throw new Error("Pobyt nebyl nalezen.");
+  const existing = (data.checkInRegistrations ?? []).find(item => item.stayId === stayId);
+  if (existing) return existing;
+  const registration = newCheckInRegistration(stay);
+  data.checkInRegistrations = [...(data.checkInRegistrations ?? []), registration];
   await writeData(data);
   return registration;
 }
@@ -442,7 +458,7 @@ export async function revokeCheckInRegistration(id: string) {
     (item) => item.id === id,
   );
   if (!registration) throw new Error("Check-in odkaz nebyl nalezen.");
-  if (registration.submittedAt)
+  if (registration.submittedAt || registration.encryptedGuests)
     throw new Error(
       "Vyplněný formulář nelze zneplatnit, aby zůstala zachovaná domovní kniha.",
     );
@@ -504,13 +520,18 @@ export async function submitCheckInRegistration(
   if (!stay) throw new Error("This stay no longer exists.");
   const storedExpectedGuestCount =
     registration.expectedGuestCount ?? Math.min(4, Math.max(1, stay.guests));
+  const confirmedCount = stay.source === "manual" || stay.guestCountManuallySet;
   const expectedGuestCount =
-    mode === "group" ? guests.length : storedExpectedGuestCount;
+    mode === "group" && !confirmedCount ? guests.length : storedExpectedGuestCount;
+  if (mode === "group" && guests.length !== expectedGuestCount)
+    throw new Error("The number of guests has changed. Please reload this form or contact your host.");
   const currentGuests = registration.encryptedGuests
     ? (JSON.parse(
         decryptCheckInData(registration.encryptedGuests),
       ) as CheckInGuest[])
     : [];
+  if (registration.submittedAt || (mode === "group" && currentGuests.length))
+    throw new Error("Guest details have already been saved. Please reload the form.");
   const nextGuests =
     mode === "individual" ? [...currentGuests, ...guests] : guests;
   if (nextGuests.length > expectedGuestCount)

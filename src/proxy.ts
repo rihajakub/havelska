@@ -10,7 +10,7 @@ export async function proxy(request: NextRequest) {
   if (!password && !googleSecret) return new NextResponse("Přihlášení není nastavené.", { status: 503 });
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const acceptedTokens = await Promise.all([password ? passwordSessionToken(password) : undefined, googleSecret ? googleSessionToken(googleSecret) : undefined]);
-  if (acceptedTokens.includes(token)) return NextResponse.next();
+  if (token && acceptedTokens.includes(token)) return NextResponse.next();
   const login = request.nextUrl.clone();
   login.pathname = "/login";
   login.search = "";

@@ -12,13 +12,17 @@ function overlapsMonth(checkIn: string, checkOut: string, month: string) {
 }
 
 export async function GET(request: Request) {
-  const selected = new URL(request.url).searchParams.get("month") ?? "";
+  const params = new URL(request.url).searchParams;
+  const selected = params.get("month") ?? "";
+  const stayId = params.get("stay") ?? "";
   const month = monthPattern.test(selected) ? selected : "";
   const registrations = await getCheckInRegistrations();
   const rows: Array<Array<string | number | undefined>> = [["Příjezd", "Odjezd", "Jméno", "Příjmení", "Datum narození", "Státní občanství", "Typ dokladu", "Číslo dokladu", "Vízum / pobytové oprávnění", "Bydliště", "Účel pobytu", "UbyPort"]];
   for (const item of registrations) {
     const checkIn = item.registration.submittedCheckIn ?? item.stay.checkIn;
     const checkOut = item.registration.submittedCheckOut ?? item.stay.checkOut;
+    if (stayId && item.stay.id !== stayId) continue;
+    if (params.get("report") === "waiting" && (!item.registration.submittedAt || item.registration.reportedAt)) continue;
     if (month && !overlapsMonth(checkIn, checkOut, month)) continue;
     for (const guest of item.guests ?? []) rows.push([checkIn, checkOut, guest.firstName, guest.lastName, guest.birthDate, guest.nationality, guest.travelDocumentType, guest.travelDocumentNumber, guest.visaOrResidence, guest.foreignAddress, guest.purposeOfStay, item.registration.reportedAt ? "Odesláno" : "Neodesláno"]);
   }

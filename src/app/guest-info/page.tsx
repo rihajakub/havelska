@@ -57,17 +57,33 @@ export default async function GuestInfoPage() {
         <a href="#help"><span>Need help?</span><strong>Contact us in Airbnb</strong></a>
       </section>
       <nav id="contents" className="guide-contents" aria-label="Guide contents">
-        <strong>Quick links</strong>
+        <strong>Guest guide</strong>
         <div>
+          <a href="#house-rules"><span className="guide-nav-icon" aria-hidden="true">🏠</span>House rules</a>
           <a href="#keys"><span className="guide-nav-icon" aria-hidden="true">🔑</span>Check-in &amp; keys</a>
           <a href="#arrival"><span className="guide-nav-icon" aria-hidden="true">🚇</span>Transport</a>
           <a href="#wifi"><span className="guide-nav-icon" aria-hidden="true">📶</span>Wi-Fi</a>
           <a href="#equipment"><span className="guide-nav-icon" aria-hidden="true">🧺</span>Apartment essentials</a>
+          <a href="#explore"><span className="guide-nav-icon" aria-hidden="true">🗺️</span>Explore Prague</a>
           <a href="#prague"><span className="guide-nav-icon" aria-hidden="true">📍</span>Food &amp; coffee</a>
           <a href="#checkout"><span className="guide-nav-icon" aria-hidden="true">✓</span>Check-out</a>
           <a href="#help"><span className="guide-nav-icon" aria-hidden="true">💬</span>Need help?</a>
         </div>
       </nav>
+
+      <section id="house-rules" className="guide-house-rules">
+        <h2>Make yourself at home</h2>
+        {toParagraphs(guide.welcome.replace("Please read this guide at the beginning of your stay — it covers the practical details, house rules and a few local favourites.", ""))}
+        <h3>A few important house rules</h3>
+        <div className="house-rules-grid">
+          <article><span aria-hidden="true" className="house-rule-icon">👟</span><div><h4>Shoes off indoors</h4><p>Please remove outdoor shoes when you enter the apartment to protect the wooden floors.</p></div></article>
+          <article><span aria-hidden="true" className="house-rule-icon">🚭</span><div><h4>No smoking</h4><p>Smoking is prohibited in the apartment, on the gallery and in the building. Please smoke outside only.</p></div></article>
+          <article><span aria-hidden="true" className="house-rule-icon">🤫</span><div><h4>Respect our neighbours</h4><p>Keep noise down, particularly in the evening and at night. This is a residential building.</p></div></article>
+          <article><span aria-hidden="true" className="house-rule-icon">👥</span><div><h4>Register everyone</h4><p>Complete the online check-in for every guest, including children. Let us know through Airbnb if your group size changes.</p></div></article>
+        </div>
+        {guide.apartmentCare !== defaultGuestGuideContent.apartmentCare && toParagraphs(guide.apartmentCare)}
+        <p className="guide-note"><strong>Please note:</strong> there is no lift in the building. Check-in is arranged in person via Airbnb.</p>
+      </section>
 
       <section id="keys" className="guide-feature guide-feature-keys">
 
@@ -87,13 +103,13 @@ export default async function GuestInfoPage() {
         </div>
       </section>
 
-      <section id="welcome" className="guide-intro guide-intro-vivid"><h2><span className="guide-heading-icon" aria-hidden="true">🏡</span>Make yourself at home</h2>{toParagraphs(guide.welcome.replace("Please read this guide at the beginning of your stay — it covers the practical details, house rules and a few local favourites.", "Here are the essentials for a comfortable stay."))}</section>
-      <aside className="guide-shoes-note" aria-label="Shoes-off home"><div><strong><span className="guide-sub-icon" aria-hidden="true">👟</span>A shoes-off home</strong><p>Please take off your outdoor shoes when you enter the apartment. It helps keep our wooden floors clean and makes the space comfortable for everyone. Thank you!</p></div></aside>
-
       <section id="arrival" className="guide-feature guide-feature-arrival">
         <div><h2><span className="guide-heading-icon" aria-hidden="true">🚇</span>Getting to the apartment</h2>{toParagraphs(guide.arrival)}
-          <p className="guide-note"><strong>Tickets:</strong> Make sure your public-transport ticket is valid before boarding.</p>
+          <p className="guide-note"><strong>Airport tip:</strong> take trolleybus 59 to Nádraží Veleslavín and change to metro line A towards the city centre. Můstek is close to the apartment. Check your route and the current fare before leaving.</p>
+          <p className="guide-note"><strong>Tickets:</strong> validate your paper ticket or activate your mobile ticket before boarding or entering the metro paid area. Keep it until the end of your journey.</p>
           <div className="guide-links guide-links-transport">
+            <a href="https://pid.cz/en/travel-information/airport-and-stations/" target="_blank" rel="noreferrer">Airport &amp; station connections ↗</a>
+            <a href="https://pid.cz/en/tickets-and-fare/how-to-buy-ticket/" target="_blank" rel="noreferrer">Tickets and validation ↗</a>
             <a href="https://idos.cz/en/" target="_blank" rel="noreferrer">Plan a route with IDOS ↗</a>
             <a href="https://www.dpp.cz/en" target="_blank" rel="noreferrer">Prague public transport ↗</a>
             <a href="https://apps.apple.com/cz/app/pid-l%C3%ADta%C4%8Dka/id983071129" target="_blank" rel="noreferrer">PID Lítačka for iPhone ↗</a>
@@ -106,7 +122,7 @@ export default async function GuestInfoPage() {
       <section id="home" className="guide-section guide-section-home"><div><h2><span className="guide-heading-icon" aria-hidden="true">🛋️</span>Useful things at home</h2>
         <div className="guide-grid guide-grid-vivid">
 
-          <article><h3><span className="guide-sub-icon" aria-hidden="true">🏠</span>Care for the flat</h3>{toParagraphs(guide.apartmentCare.replace("Please take off your shoes inside to protect the wooden floor.", "").replace("Smoking is not allowed in the apartment or the gallery.", "").trim())}<p className="guide-rule"><strong>Smoking:</strong> please smoke outside only, never anywhere inside the building. There have been smoking-related fire incidents in the past, so this is especially important.</p></article>
+          <article><h3><span className="guide-sub-icon" aria-hidden="true">🏠</span>Care for the flat</h3><p>Our wooden floors and shared residential building need a little care. Please follow the <a href="#house-rules">house rules</a> and contact us in Airbnb if anything needs attention.</p></article>
           <article><h3><span className="guide-sub-icon" aria-hidden="true">♨️</span>Heating, water & power</h3>{toParagraphs(guide.utilities)}<p className="guide-note">If Wi-Fi, water, heating or electricity stops working, please contact us in the Airbnb chat rather than trying to fix it yourself.</p></article>
           <article><h3><span className="guide-sub-icon" aria-hidden="true">♻️</span>Waste & recycling</h3>{toParagraphs(guide.recycling.replace("Waste and recycling bins are on the ground floor, through the wooden door and to the right.", "The bins are on the ground floor, beyond the green door marked in the photo below."))}</article>
           <article className="guide-wide guide-bins"><div><h3><span className="guide-sub-icon" aria-hidden="true">🗑️</span>Finding the bins</h3><p>Use the green door marked in the photo. The bins are just beyond it on the ground floor.</p></div><Image src="/images/guide/waste-bins.jpeg" alt="Green door leading to the waste and recycling bins" width={1576} height={2100}/></article>
@@ -129,6 +145,43 @@ export default async function GuestInfoPage() {
         </div>
         <details className="technical-gallery"><summary>Utility locations · water, gas & electricity</summary><div><h3 id="technical-gallery-title">Water, gas & electricity</h3><p>Please contact us first whenever possible. These photos are here to identify the right place quickly in an emergency.</p></div><div className="technical-photo-grid"><figure className="technical-water-access"><Image src="/images/guide/water-access.jpg" alt="Access point to the water shut-off under the kitchen cabinet" width={3024} height={4032}/><figcaption><strong>Water shut-off</strong><span>Behind the framed access area under the kitchen cabinet.</span></figcaption></figure><figure><Image src="/images/guide/water-meter.jpg" alt="Water meter detail" width={4032} height={3024}/><figcaption><strong>Water meter</strong><span>The meter confirms you are at the water shut-off.</span></figcaption></figure><figure><Image src="/images/guide/gas-shutoff.jpg" alt="Yellow gas shut-off valve" width={3024} height={4032}/><figcaption><strong>GAS</strong></figcaption></figure><figure className="technical-electrical"><Image src="/images/guide/electrical-cabinets.jpg" alt="Electrical cabinets in the corridor" width={3024} height={4032}/><Image src="/images/guide/main-breaker.jpg" alt="Main electrical breaker inside the cabinet" width={3024} height={4032}/><figcaption><strong>ELECTRICITY</strong></figcaption></figure></div></details>
       <a className="guide-back" href="#contents">↑ Back to contents</a></div></section>
+
+      <section id="explore" className="guide-feature guide-explore">
+        <h2><span className="guide-heading-icon" aria-hidden="true">🗺️</span>Explore Prague from Havelská</h2>
+        <p>The apartment is in the Old Town, so you can start exploring on foot. Here are a few ideas for your first day and longer stays.</p>
+        <div className="guide-explore-grid">
+          <article>
+            <h3>Your first walk</h3>
+            <ol>
+              <li><a href="https://prague.eu/en/objevujte/old-town-square-staromestske-namesti" target="_blank" rel="noreferrer">Old Town Square</a> – the Astronomical Clock and historic centre.</li>
+              <li><a href="https://prague.eu/en/objevujte/charles-bridge-karluv-most/" target="_blank" rel="noreferrer">Charles Bridge</a> – cross the Vltava towards the Lesser Town.</li>
+              <li><a href="https://prague.eu/en/objevujte/prague-castle-prazsky-hrad/" target="_blank" rel="noreferrer">Prague Castle</a> – courtyards, cathedral and views over the city.</li>
+            </ol>
+            <a href="https://prague.eu/en/home/discover/one-day-in-prague-you-wont-want-to-leave/" target="_blank" rel="noreferrer">Official one-day itinerary ↗</a>
+          </article>
+          <article>
+            <h3>With children or for a rainy day</h3>
+            <ul>
+              <li><a href="https://prague.eu/en/objevujte/national-technical-museum-narodni-technicke-muzeum/" target="_blank" rel="noreferrer">National Technical Museum</a> – transport, technology and a great indoor option.</li>
+              <li><a href="https://prague.eu/en/objevujte/prague-zoo-zoologicka-zahrada-hl-m-prahy/" target="_blank" rel="noreferrer">Prague Zoo</a> – a full-day family outing.</li>
+              <li><a href="https://prague.eu/en/objevujte/royal-game-reserve-stromovka/" target="_blank" rel="noreferrer">Stromovka</a> – a large park for a stroll and playground stops.</li>
+            </ul>
+            <a href="https://prague.eu/en/kids/" target="_blank" rel="noreferrer">More ideas for families ↗</a>
+          </article>
+          <article>
+            <h3>More time in Prague?</h3>
+            <p>Explore the Lesser Town, Kampa island and Petřín, or spend an afternoon in a neighbourhood beyond the Old Town. Check the official visitor guide for opening hours and seasonal events.</p>
+            <a href="https://prague.eu/en/home/discover/weekend-in-prague-treasures-at-every-turn/" target="_blank" rel="noreferrer">Official weekend itinerary ↗</a>
+          </article>
+          <article>
+            <h3>Money &amp; practical information</h3>
+            <p>The local currency is the Czech koruna (CZK). Compare exchange rates and fees before exchanging money, and keep an eye on your belongings in busy places.</p>
+            <p>For city maps, attraction tickets and local advice, visit the official visitor centre near Můstek.</p>
+            <a href="https://prague.eu/en/objevujte/prague-visitor-centre-na-mustku/" target="_blank" rel="noreferrer">Prague Visitor Centre ↗</a>
+          </article>
+        </div>
+        <a className="guide-back" href="#contents">↑ Back to contents</a>
+      </section>
 
       <section id="prague" className="guide-feature guide-feature-prague"><div><h2><span className="guide-heading-icon" aria-hidden="true">📍</span>A few Prague favourites</h2>{toParagraphs(guide.pragueTips)}
         <div className="prague-photo-pair prague-photo-single"><figure><Image src="/images/guide/prague-day.jpg" alt="View across Prague from a hilltop" width={1920} height={1440}/><figcaption>A bright Prague afternoon</figcaption></figure></div>

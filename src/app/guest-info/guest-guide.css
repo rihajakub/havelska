@@ -180,3 +180,30 @@
   .guest-guide-modern .place-list { grid-template-columns: 1fr; }
   .guest-guide-modern .guide-equipment { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* Key rules and visitor essentials have a dedicated, mobile-friendly layout. */
+.guest-guide-modern .guide-house-rules {
+  margin: 14px 0;
+  padding: clamp(16px, 3vw, 26px);
+  border: 1px solid #d5e0ed;
+  border-radius: 16px;
+  background: #edf3fa;
+}
+.guest-guide-modern .guide-house-rules h2 { margin: 0 0 8px; }
+.guest-guide-modern .guide-house-rules h3 { margin: 18px 0 10px; font-size: 19px; }
+.guest-guide-modern .house-rules-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.guest-guide-modern .house-rules-grid article { display: flex; gap: 12px; align-items: flex-start; padding: 14px; background: white; border: 1px solid #dce5ef; border-radius: 12px; }
+.guest-guide-modern .house-rule-icon { flex: 0 0 32px; font-size: 25px; line-height: 1.15; text-align: center; }
+.guest-guide-modern .house-rules-grid h4 { margin: 0 0 5px; font-size: 16px; }
+.guest-guide-modern .house-rules-grid p { margin: 0; font-size: 14px; line-height: 1.5; }
+.guest-guide-modern .guide-house-rules > .guide-note { margin: 14px 0 0; }
+.guest-guide-modern .guide-explore-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.guest-guide-modern .guide-explore-grid article { padding: 16px; border: 1px solid #dce5ef; border-radius: 12px; background: #f8fafc; }
+.guest-guide-modern .guide-explore-grid h3 { margin: 0 0 10px; font-size: 17px; }
+.guest-guide-modern .guide-explore-grid ul, .guest-guide-modern .guide-explore-grid ol { margin: 0 0 12px; padding-left: 20px; }
+.guest-guide-modern .guide-explore-grid li { margin-bottom: 8px; line-height: 1.5; font-size: 14px; }
+.guest-guide-modern .guide-explore-grid a, .guest-guide-modern .guide-grid a { color: #295982; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 640px) {
+  .guest-guide-modern .house-rules-grid, .guest-guide-modern .guide-explore-grid { grid-template-columns: 1fr; }
+  .guest-guide-modern .house-rules-grid article { padding: 12px; }
+}

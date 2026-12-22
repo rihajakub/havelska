@@ -35,18 +35,24 @@ export default async function LocalTaxPage() {
     registrations.map((item) => ({
       stayId: item.stay.id,
       guests: item.guests,
+      submittedAt: item.registration.submittedAt,
+      expectedGuestCount: item.registration.expectedGuestCount,
     })),
   );
   const now = new Date();
   const currentMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  if (!reports.has(currentMonth))
-    reports.set(currentMonth, { rows: [], total: 0, complete: true });
+  const previousDate = new Date(now.getFullYear(), now.getMonth() - 1, 1, 12);
+  const previousMonth = `${previousDate.getFullYear()}-${String(previousDate.getMonth() + 1).padStart(2, "0")}`;
+  for (const month of [currentMonth, previousMonth, ...settlements.keys()]) {
+    if (!reports.has(month)) reports.set(month, { rows: [], total: 0, complete: true });
+  }
   const months = [...reports.entries()].sort(([a], [b]) => {
     const aPaid = Boolean(settlements.get(a)?.paidAt);
     const bPaid = Boolean(settlements.get(b)?.paidAt);
     if (aPaid !== bPaid) return aPaid ? 1 : -1;
     if (a === currentMonth) return -1;
     if (b === currentMonth) return 1;
+    if (!aPaid && (a < currentMonth) !== (b < currentMonth)) return a < currentMonth ? -1 : 1;
     if (!aPaid && a > currentMonth && b > currentMonth)
       return a.localeCompare(b);
     return b.localeCompare(a);
@@ -65,14 +71,12 @@ export default async function LocalTaxPage() {
     <>
       <section className="page-heading split">
         <div>
-          <span className="eyebrow">Městská administrativa</span>
-          <h1>Turistická daň</h1>
+          <h1>Poplatky z pobytu</h1>
           <p>
-            Praha 1: 50 Kč za zpoplatněnou osobu a noc. Nezletilé aplikace
-            odečte podle data narození; u neúplných check-inů ukazuje bezpečný
-            odhad.
+            Praha 1: 50 Kč za zpoplatněnou osobu a noc. Děti do 18 let se automaticky odečítají podle data narození v domovní knize. Chybějící údaje jsou započtené jako odhad.
           </p>
         </div>
+        <Link className="button secondary" href="/dashboard#upcoming-stays">Rezervace a check-in</Link>
       </section>
       {registrationError && <p className="tax-warning">{registrationError}</p>}
       <section className="tax-status-bar" aria-label="Stav turistické daně">
@@ -121,6 +125,7 @@ export default async function LocalTaxPage() {
                     }).format(due)}
                     ).
                   </p>
+                  {report.rows.length > 0 && <p className="tax-person-nights">{report.rows.reduce((sum, row) => sum + row.nights * row.chargeableGuests, 0)} zpoplatněných osobonocí · {report.rows.reduce((sum, row) => sum + row.nights * row.automaticMinors, 0)} osobonocí dětí osvobozeno</p>}
                   {!report.complete && (
                     <p className="tax-warning">
                       Odhad: u některých pobytů chybí údaje všech hostů.
@@ -153,13 +158,16 @@ export default async function LocalTaxPage() {
                         nocí · {row.chargeableGuests} zpoplatněno ·{" "}
                         {row.amount.toLocaleString("cs-CZ")} Kč
                         <small>
-                          {row.complete
-                            ? `${row.recordedGuests}/${row.expectedGuests} hostů v domovní knize${row.automaticMinors ? ` · ${row.automaticMinors} nezletilých` : ""}`
-                            : `jen ${row.recordedGuests}/${row.expectedGuests} hostů v domovní knize`}
+                          {row.recordedGuests}/{row.expectedGuests} hostů v domovní knize · {row.knownAdults} dospělí · {row.automaticMinors} dětí
+                          {row.missingAges > 0 && ` · ${row.missingAges} bez data narození`}
+                          {row.recordedGuests > row.expectedGuests && " · ověř počet rezervovaných hostů"}
+                          <br/>
+                          <Link href={`/domovni-kniha?stay=${encodeURIComponent(row.stay.id)}`}>Údaje hostů</Link>{" · "}
+                          <Link href={`/dashboard?stay=${encodeURIComponent(row.stay.id)}#stay-${encodeURIComponent(row.stay.id)}`}>Upravit počet hostů</Link>
                         </small>
                       </span>
                       <label>
-                        Další osvobození
+                        Další osvobození (mimo děti)
                         <input
                           name="exemptGuests"
                           type="number"

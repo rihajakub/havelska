@@ -3,21 +3,18 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { BoxIcon, CalendarIcon, HomeIcon } from "./icons";
+import { BookIcon, CalendarIcon, UsersIcon, WalletIcon } from "./icons";
 import { logout } from "@/app/actions";
 
 const desktopLinks = [
-  { href: "/dashboard", label: "Přehled", Icon: HomeIcon },
-  { href: "/cizinecka-policie", label: "Hlášení", Icon: CalendarIcon },
-  { href: "/poplatky", label: "Poplatky", Icon: BoxIcon },
-  { href: "/pruvodce", label: "Průvodce", Icon: HomeIcon },
+  { href: "/dashboard", label: "Rezervace", Icon: CalendarIcon },
+  { href: "/domovni-kniha", label: "Hosté a hlášení", Icon: UsersIcon },
+  { href: "/poplatky", label: "Poplatky", Icon: WalletIcon },
+  { href: "/pruvodce", label: "Průvodce", Icon: BookIcon },
 ];
-const mobileLinks = [
-  { href: "/dashboard", label: "Přehled", Icon: HomeIcon },
-  { href: "/dashboard#upcoming-stays", label: "Check-in", Icon: CalendarIcon },
-  { href: "/cizinecka-policie", label: "Hosté", Icon: CalendarIcon },
-  { href: "/vice", label: "Více", Icon: BoxIcon },
-];
+const mobileLinks = desktopLinks.map(link => ({
+  ...link, label: link.href === "/domovni-kniha" ? "Hosté" : link.label,
+}));
 
 export function AppShell({ children, buildVersion }: { children: React.ReactNode; buildVersion: string }) {
   const pathname = usePathname();

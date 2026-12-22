@@ -202,13 +202,19 @@ export async function revokeCheckInLink(formData: FormData) {
 }
 
 export async function updateGuests(formData: FormData) {
+  assertDashboardWriteAllowed();
   await updateStayGuests(
     String(formData.get("stayId") ?? ""),
     asCount(formData.get("guests")),
+    formData.get("createLink") === "yes",
   );
   revalidatePath("/dashboard");
   revalidatePath("/pobyty");
+  revalidatePath("/pobyty/[id]", "page");
   revalidatePath("/cizinecka-policie");
+  revalidatePath("/poplatky");
+  revalidatePath("/domovni-kniha");
+  revalidatePath("/check-in/[token]", "page");
 }
 
 export async function saveStayOperation(formData: FormData) {
@@ -280,6 +286,7 @@ export async function saveTaxExemption(formData: FormData) {
     asCount(formData.get("exemptGuests")),
   );
   revalidatePath("/poplatky");
+  revalidatePath("/dashboard");
 }
 
 export async function markTaxSettlement(formData: FormData) {
