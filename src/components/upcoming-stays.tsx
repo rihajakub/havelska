@@ -82,7 +82,7 @@ function ReservationCard({ stay, item, origin, error, archived }: {
           <label><span>Hosté celkem</span><select name="guests" defaultValue={proposedCount} disabled={!canEdit}>
             {[1, 2, 3, 4].filter(count => count >= completed).map(count => <option key={count} value={count}>{count}</option>)}
           </select></label>
-          <FormSubmitButton className="button secondary" disabled={!canEdit} pendingText="Ukládám…">
+          <FormSubmitButton className={`button ${!item && !archived ? "" : "secondary"}`} disabled={!canEdit} pendingText="Ukládám…">
             {!item && !archived ? "Potvrdit a vytvořit odkaz" : confirmed && linkedCountMatches ? "Uložit počet" : "Potvrdit počet"}
           </FormSubmitButton>
         </form>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { UpcomingStays } from "@/components/upcoming-stays";
 import { syncAirbnbCalendar } from "@/app/actions";
 import { FormSubmitButton } from "@/components/form-submit-button";
-import { ArrowIcon } from "@/components/icons";
+import { ArrowIcon, CalendarIcon, UsersIcon, WalletIcon, ShieldIcon } from "@/components/icons";
 import { getAppData, getCheckInRegistrations } from "@/data/repository";
 import { buildMonthlyTaxReports } from "@/domain/tax-report";
 import type { Stay } from "@/domain/types";
@@ -101,16 +101,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     <>
       <section className="dashboard-heading">
         <div>
-          <span className="eyebrow">Provoz apartmánu</span>
-          <h1>Co nás čeká</h1>
-          <p>Rezervace, check-in a poplatky na jednom místě.</p>
+          <h1>Rezervace</h1>
+          <p>Check-in a evidence hostů na jednom místě.</p>
         </div>
       </section>
       <nav className="dashboard-shortcuts" aria-label="Správa apartmánu">
-        <Link href="#upcoming-stays"><strong>Rezervace a check-in</strong><small>{waitingForGuest} čeká na údaje</small></Link>
-        <Link href="/domovni-kniha"><strong>Domovní kniha</strong><small>Evidence hostů</small></Link>
-        <Link href="/poplatky"><strong>Poplatky</strong><small>{taxDone ? "Uzavřené měsíce vyřízené" : "Čeká na vyřízení"}</small></Link>
-        <Link href="/cizinecka-policie"><strong>UbyPort</strong><small>{readyToReport} k ohlášení</small></Link>
+        <Link href="#upcoming-stays"><span className="shortcut-icon"><CalendarIcon/></span><span className="shortcut-label">Čeká na check-in</span><strong>{registrationError ? "—" : waitingForGuest}</strong><small>Spravovat rezervace <ArrowIcon/></small></Link>
+        <Link href="/domovni-kniha"><span className="shortcut-icon"><UsersIcon/></span><span className="shortcut-label">Domovní kniha</span><strong>{registrationError ? "—" : registrations.reduce((sum, item) => sum + (item.guests?.length ?? 0), 0)}</strong><small>Evidovaných hostů <ArrowIcon/></small></Link>
+        <Link href="/poplatky"><span className="shortcut-icon"><WalletIcon/></span><span className="shortcut-label">Poplatky</span><strong className="shortcut-status">{registrationError ? "Neověřeno" : taxDone ? "Vyřízeno" : "K vyřízení"}</strong><small>Spravovat poplatky <ArrowIcon/></small></Link>
+        <Link href="/cizinecka-policie"><span className="shortcut-icon"><ShieldIcon/></span><span className="shortcut-label">UbyPort</span><strong>{registrationError ? "—" : readyToReport}</strong><small>K ohlášení <ArrowIcon/></small></Link>
       </nav>
       <UpcomingStays stays={upcoming} archivedStays={recent} registrations={registrations} error={registrationError} selectedStayId={selectedStayId}/>
       <section className="dashboard-monthly-tax" aria-labelledby="monthly-tax-title">

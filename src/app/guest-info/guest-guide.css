@@ -207,3 +207,30 @@
   .guest-guide-modern .house-rules-grid, .guest-guide-modern .guide-explore-grid { grid-template-columns: 1fr; }
   .guest-guide-modern .house-rules-grid article { padding: 12px; }
 }
+
+/* Boutique apartment guide – warm paper, calm green accents and clear reading order. */
+.guest-guide-modern { --guide-text: #26332d; --guide-muted: #59685d; --guide-line: #e1e4dc; --guide-accent: #28624d; color: var(--guide-text); background: #f6f5f1; }
+.guest-guide-modern .guest-guide-hero { background: #233d31; border-radius: 0 0 20px 20px; }
+.guest-guide-modern .guest-guide-hero h1 { font-family: inherit; font-weight: 650; letter-spacing: -.045em; line-height: 1.09; }
+.guest-guide-modern .guest-guide-brand { font-size: 11px; font-weight: 600; letter-spacing: .13em; }
+.guest-guide-modern .guest-guide-content { width: min(calc(100% - 32px), 1000px); }
+.guest-guide-modern .guide-at-a-glance { border-color: var(--guide-line); box-shadow: 0 2px 12px #2033250b; background: white; border-radius: 14px; }
+.guest-guide-modern .guide-at-a-glance > * { color: var(--guide-text); border-color: var(--guide-line); }
+.guest-guide-modern .guide-at-a-glance strong { color: var(--guide-text); }
+.guest-guide-modern .guide-contents { padding: 18px 0; }
+.guest-guide-modern .guide-contents a { border: 1px solid var(--guide-line); color: var(--guide-text); background: white; border-radius: 8px; min-height: 42px; }
+.guest-guide-modern .guide-contents a:hover { background: #e8eee8; }
+.guest-guide-modern .guide-house-rules { background: #eaf0e8; border-color: #d7e2d5; border-radius: 16px; padding: clamp(18px,3vw,30px); }
+.guest-guide-modern .house-rules-grid article { border-color: #dce4da; border-radius: 12px; padding: 17px; }
+.guest-guide-modern .house-rule-icon { background: #edf2eb; border-radius: 10px; flex-basis: 42px; height: 42px; line-height: 42px; font-size: 23px; }
+.guest-guide-modern h2 { font-family: inherit; font-weight: 700; letter-spacing: -.035em; color: var(--guide-text); }
+.guest-guide-modern h3, .guest-guide-modern h4 { color: var(--guide-text); }
+.guest-guide-modern .guide-feature, .guest-guide-modern .guide-section { padding: clamp(18px,3vw,30px); margin: 18px 0; border-color: var(--guide-line); box-shadow: 0 2px 9px #20332506; }
+.guest-guide-modern .guide-heading-icon { background: #eef2ea; }
+.guest-guide-modern .guide-grid article, .guest-guide-modern .guide-explore-grid article { background: #f9faf7; border-color: var(--guide-line); }
+.guest-guide-modern .guide-note { background: #f3f5ef; color: var(--guide-muted); border-color: #dbe3d7; }
+.guest-guide-modern .guide-help { background: #eaf0e8; border-color: #dbe4d9; }
+.guest-guide-modern :is(.guide-back,.place-map-link,.guide-explore-grid a,.guide-grid a,.guide-copy-password) { color: var(--guide-accent); }
+.guest-guide-modern .guest-guide-footer { background: #233d31; color: #eff3eb; }
+@media (min-width:720px) { .guest-guide-modern .place-list { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width:719px) { .guest-guide-modern .guest-guide-hero { min-height: 310px; } .guest-guide-modern .guest-guide-content { width: calc(100% - 24px); } .guest-guide-modern .guide-feature, .guest-guide-modern .guide-section { margin: 12px 0; } }

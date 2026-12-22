@@ -3,6 +3,7 @@ import { AppShell } from "@/components/app-shell";
 import { buildVersion } from "@/lib/build-version";
 import "./globals.css";
 import "./operational.css";
+import "./design-system.css";
 
 export const metadata: Metadata = {
   title: "Havelská Apartment",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#152c26" };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f6f7f5" };
 
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
