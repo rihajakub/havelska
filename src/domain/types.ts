@@ -83,6 +83,7 @@ export interface CheckInRegistration {
   submittedCheckOut?: string;
   documentConfirmedAt?: string;
   reportedAt?: string;
+  reportCorrectionRequired?: boolean;
 }
 
 export interface CheckInTemplate {

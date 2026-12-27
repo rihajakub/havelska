@@ -12,6 +12,7 @@ import {
   completeSupplyTask,
   completeTaxSettlement,
   createCheckInRegistration,
+  correctCheckInGuest,
   markCheckInReported,
   markStayMessageSent,
   replaceAirbnbStays,
@@ -35,9 +36,12 @@ import {
 } from "@/data/document-validation";
 import {
   passwordSessionToken,
+  googleSessionToken,
   SESSION_COOKIE,
   sessionCookieOptions,
 } from "@/lib/session";
+import { GuestCorrectionError, GuestSubmissionError } from "@/domain/check-in-guests";
+import { ageOn } from "@/domain/tax-report";
 import { STOCK_STATES } from "@/domain/inventory";
 import type {
   CheckInGuest,
@@ -48,10 +52,15 @@ import type {
   StayChecklistItem,
 } from "@/domain/types";
 
-function assertDashboardWriteAllowed() {
-  if (process.env.VERCEL && process.env.ENABLE_PRODUCTION_APP !== "true") {
+async function assertDashboardWriteAllowed() {
+  if (process.env.VERCEL && process.env.ENABLE_PRODUCTION_APP !== "true")
     throw new Error("Produkční provoz není povolen.");
-  }
+  if (!process.env.VERCEL && process.env.LOCAL_DEV_BYPASS_AUTH === "true") return;
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const password = process.env.APP_PASSWORD;
+  const googleSecret = process.env.GOOGLE_OAUTH_CLIENT_SECRET;
+  const accepted = await Promise.all([password ? passwordSessionToken(password) : undefined, googleSecret ? googleSessionToken(googleSecret) : undefined]);
+  if (!token || !accepted.includes(token)) throw new Error("Tato akce vyžaduje přihlášení správce.");
 }
 
 export async function login(formData: FormData) {
@@ -90,7 +99,7 @@ const asCount = (value: FormDataEntryValue | null) => {
 };
 
 export async function saveLinenInventory(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   const id = String(formData.get("id") ?? "");
   await updateLinenInventory(
     id,
@@ -102,7 +111,7 @@ export async function saveLinenInventory(formData: FormData) {
 }
 
 export async function createStay(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   const checkIn = String(formData.get("checkIn") ?? "");
   const checkOut = String(formData.get("checkOut") ?? "");
   const guests = asCount(formData.get("guests"));
@@ -125,7 +134,7 @@ export async function createStay(formData: FormData) {
 }
 
 export async function addSupply(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   await addCleaningSupply(
     String(formData.get("name") ?? "").trim(),
     asCount(formData.get("quantity")),
@@ -135,7 +144,7 @@ export async function addSupply(formData: FormData) {
 }
 
 export async function changeSupplyQuantity(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   const adjustment = Number(formData.get("adjustment") ?? 0);
   if (!Number.isInteger(adjustment) || adjustment === 0)
     throw new Error("Neplatná změna množství.");
@@ -145,7 +154,7 @@ export async function changeSupplyQuantity(formData: FormData) {
 }
 
 export async function createSupplyTask(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   await addSupplyTask(
     String(formData.get("name") ?? "").trim(),
     asCount(formData.get("quantity")),
@@ -157,13 +166,14 @@ export async function createSupplyTask(formData: FormData) {
 }
 
 export async function resolveSupplyTask(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   await completeSupplyTask(String(formData.get("id") ?? ""));
   revalidatePath("/dashboard");
   revalidatePath("/inventar");
 }
 
 export async function syncAirbnbCalendar() {
+  await assertDashboardWriteAllowed();
   try {
   const url = process.env.AIRBNB_ICAL_URL;
   if (!url) throw new Error("AIRBNB_ICAL_URL není nastavené.");
@@ -187,6 +197,7 @@ export async function syncAirbnbCalendar() {
 }
 
 export async function createCheckInLink(formData: FormData) {
+  await assertDashboardWriteAllowed();
   const stayId = String(formData.get("stayId") ?? "");
   await createCheckInRegistration(stayId);
   revalidatePath("/cizinecka-policie");
@@ -196,13 +207,14 @@ export async function createCheckInLink(formData: FormData) {
 }
 
 export async function revokeCheckInLink(formData: FormData) {
+  await assertDashboardWriteAllowed();
   await revokeCheckInRegistration(String(formData.get("registrationId") ?? ""));
   revalidatePath("/cizinecka-policie");
   revalidatePath("/pobyty/[id]", "page");
 }
 
 export async function updateGuests(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   await updateStayGuests(
     String(formData.get("stayId") ?? ""),
     asCount(formData.get("guests")),
@@ -218,7 +230,7 @@ export async function updateGuests(formData: FormData) {
 }
 
 export async function saveStayOperation(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   const keyMethod = String(formData.get("keyMethod") ?? "");
   const keyStatus = String(formData.get("keyStatus") ?? "");
   if (
@@ -239,7 +251,7 @@ export async function saveStayOperation(formData: FormData) {
 }
 
 export async function setChecklistItem(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   await toggleStayChecklist(
     String(formData.get("stayId") ?? ""),
     String(formData.get("item") ?? "") as StayChecklistItem,
@@ -250,7 +262,7 @@ export async function setChecklistItem(formData: FormData) {
 }
 
 export async function logMessageSent(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   await markStayMessageSent(
     String(formData.get("stayId") ?? ""),
     String(formData.get("templateId") ?? "") as MessageTemplateId,
@@ -259,7 +271,7 @@ export async function logMessageSent(formData: FormData) {
 }
 
 export async function saveMessageTemplates(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   const ids: MessageTemplateId[] = [
     "booking",
     "checkin",
@@ -280,7 +292,7 @@ export async function saveMessageTemplates(formData: FormData) {
 }
 
 export async function saveTaxExemption(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   await updateStayTaxExemption(
     String(formData.get("stayId") ?? ""),
     asCount(formData.get("exemptGuests")),
@@ -290,7 +302,7 @@ export async function saveTaxExemption(formData: FormData) {
 }
 
 export async function markTaxSettlement(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   const action = String(formData.get("action") ?? "");
   if (action !== "reported" && action !== "paid")
     throw new Error("Neplatná akce.");
@@ -304,14 +316,14 @@ export async function markTaxSettlement(formData: FormData) {
 }
 
 export async function completeTaxMonth(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   await completeTaxSettlement(String(formData.get("month") ?? ""));
   revalidatePath("/poplatky");
   revalidatePath("/dashboard");
 }
 
 export async function clearTaxSettlementStatus(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   const action = String(formData.get("action") ?? "");
   if (action !== "reported" && action !== "paid")
     throw new Error("Neplatná akce.");
@@ -321,6 +333,7 @@ export async function clearTaxSettlementStatus(formData: FormData) {
 }
 
 export async function saveCheckInTemplate(formData: FormData) {
+  await assertDashboardWriteAllowed();
   const fields = [
     "title",
     "introduction",
@@ -362,7 +375,7 @@ export async function saveCheckInTemplate(formData: FormData) {
 }
 
 export async function saveGuestGuide(formData: FormData) {
-  assertDashboardWriteAllowed();
+  await assertDashboardWriteAllowed();
   const fields = [
     "title",
     "subtitle",
@@ -390,6 +403,7 @@ export async function saveGuestGuide(formData: FormData) {
 }
 
 export async function markReported(formData: FormData) {
+  await assertDashboardWriteAllowed();
   const registrationId = String(formData.get("registrationId") ?? "");
   const stayId = String(formData.get("stayId") ?? "");
   await markCheckInReported(registrationId);
@@ -397,6 +411,34 @@ export async function markReported(formData: FormData) {
   revalidatePath("/dashboard");
   revalidatePath("/domovni-kniha");
   if (stayId) revalidatePath(`/pobyty/${stayId}`);
+}
+
+export async function saveGuestCorrection(_previous: { error: string; success?: boolean }, formData: FormData) {
+  // Authorize the mutation itself; a public check-in URL is not an admin session.
+  try { await assertDashboardWriteAllowed(); } catch { return { error: "Tato akce vyžaduje přihlášení správce." }; }
+  try {
+    const id = String(formData.get("registrationId") ?? "");
+    const index = Number(formData.get("index") ?? -1);
+    const revision = String(formData.get("revision") ?? "");
+    const operation = formData.get("operation");
+    if (operation !== "edit" && operation !== "delete") throw new GuestCorrectionError("Neplatná akce.");
+    let replacement: CheckInGuest | undefined;
+    if (operation === "edit") {
+      const fields = ["firstName", "lastName", "birthDate", "nationality", "travelDocumentType", "travelDocumentNumber", "visaOrResidence", "foreignAddress", "purposeOfStay"] as const;
+      replacement = Object.fromEntries(fields.map(field => [field, String(formData.get(field) ?? "").trim()])) as unknown as CheckInGuest;
+      if (Object.values(replacement).some(value => !value || value.length > 1000)) throw new GuestCorrectionError("Vyplň všechny údaje hosta (pokud vízum není potřeba, zadej N/A).");
+      const today = new Date().toISOString().slice(0, 10);
+      if (!Number.isFinite(ageOn(replacement.birthDate, today))) throw new GuestCorrectionError("Zadej platné datum narození.");
+      replacement.travelDocumentNumber = normalizeTravelDocumentNumber(replacement.travelDocumentNumber);
+      if (travelDocumentNumberError(replacement.travelDocumentNumber)) throw new GuestCorrectionError("Zadej platné číslo cestovního dokladu.");
+    }
+    await correctCheckInGuest(id, index, revision, replacement);
+    for (const path of ["/domovni-kniha", "/dashboard", "/poplatky", "/cizinecka-policie"]) revalidatePath(path);
+    revalidatePath("/check-in/[token]", "page");
+    return { error: "", success: true };
+  } catch (error) {
+    return { error: error instanceof GuestCorrectionError ? error.message : "Záznam se nepodařilo uložit. Obnov stránku a zkus to znovu." };
+  }
 }
 
 const guestField = (
@@ -407,22 +449,23 @@ const guestField = (
 ) => {
   const value = String(formData.get(`guest-${index}-${field}`) ?? "").trim();
   if (required && !value)
-    throw new Error("Please complete all required details for every guest.");
+    throw new GuestSubmissionError("Please complete all required details for every guest.");
   return value;
 };
 
 export async function submitCheckInForm(formData: FormData) {
+  try {
   const token = String(formData.get("token") ?? "");
   const submittedCheckIn = String(formData.get("submittedCheckIn") ?? "");
   const submittedCheckOut = String(formData.get("submittedCheckOut") ?? "");
   const count = Number(formData.get("guestCount") ?? 0);
   const mode = String(formData.get("completionMode") ?? "group");
   if (!token || !Number.isInteger(count) || count < 1 || count > 4)
-    throw new Error("The number of guests is invalid.");
+    throw new GuestSubmissionError("The number of guests is invalid.");
   if (mode !== "group" && mode !== "individual")
-    throw new Error("The submission mode is invalid.");
+    throw new GuestSubmissionError("The submission mode is invalid.");
   if (formData.get("documentConfirmed") !== "yes")
-    throw new Error(
+    throw new GuestSubmissionError(
       "Please confirm that the document details match a valid identity document.",
     );
   const guests = Array.from({ length: count }, (_, index): CheckInGuest => ({
@@ -439,10 +482,11 @@ export async function submitCheckInForm(formData: FormData) {
     purposeOfStay: guestField(formData, index, "purposeOfStay"),
   }));
   for (const guest of guests) {
+    if (!Number.isFinite(ageOn(guest.birthDate, new Date().toISOString().slice(0, 10)))) throw new GuestSubmissionError("Please enter a valid date of birth.");
     const error = travelDocumentNumberError(guest.travelDocumentNumber);
-    if (error) throw new Error(error);
+    if (error) throw new GuestSubmissionError(error);
   }
-  return submitCheckInRegistration(
+  return await submitCheckInRegistration(
     token,
     guests,
     submittedCheckIn,
@@ -450,4 +494,7 @@ export async function submitCheckInForm(formData: FormData) {
     mode,
     true,
   );
+  } catch (error) {
+    return { error: error instanceof GuestSubmissionError ? error.message : "We could not save your details. Please reload the form or contact your host." };
+  }
 }

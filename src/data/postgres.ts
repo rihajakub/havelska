@@ -10,9 +10,17 @@ export async function readPostgresData(databaseUrl: string): Promise<AppData> {
   if (rows.length) return rows[0].payload as AppData;
   const seed = createSeedData();
   await sql`INSERT INTO havelska_state (id, payload) VALUES (1, ${JSON.stringify(seed)}::jsonb) ON CONFLICT (id) DO NOTHING`;
-  return seed;
+  const inserted = await sql`SELECT payload FROM havelska_state WHERE id = 1`;
+  return inserted[0].payload as AppData;
 }
 export async function writePostgresData(databaseUrl: string, data: AppData) {
-  const sql = neon(databaseUrl); const payload = JSON.stringify({ ...data, updatedAt: new Date().toISOString() });
-  await sql`INSERT INTO havelska_state (id, payload, updated_at) VALUES (1, ${payload}::jsonb, NOW()) ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`;
+  const sql = neon(databaseUrl);
+  // The app stores its state as one row. Compare versions atomically so concurrent
+  // submissions and host corrections cannot silently overwrite one another.
+  const previous = data.updatedAt ?? null;
+  const updatedAt = new Date(Math.max(Date.now(), (Date.parse(previous ?? "") || 0) + 1)).toISOString();
+  const payload = JSON.stringify({ ...data, updatedAt });
+  const rows = await sql`UPDATE havelska_state SET payload = ${payload}::jsonb, updated_at = NOW()
+    WHERE id = 1 AND (payload->>'updatedAt') IS NOT DISTINCT FROM ${previous}::text RETURNING id`;
+  if (!rows.length) throw new Error("Data se mezitím změnila. Obnov stránku a zkus akci znovu.");
 }

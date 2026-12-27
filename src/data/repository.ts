@@ -20,6 +20,7 @@ import type {
   SupplyTask,
   TaxSettlement,
 } from "@/domain/types";
+import { appendGuestSubmission, correctGuest, updateRegistrationAfterCorrection, GuestCorrectionError, GuestSubmissionError } from "@/domain/check-in-guests";
 import { stockTotal } from "@/domain/inventory";
 import { decryptCheckInData, encryptCheckInData } from "./check-in-crypto";
 import { defaultCheckInTemplate } from "./check-in-template";
@@ -302,6 +303,7 @@ export async function updateStayGuests(id: string, guests: number, createLink = 
       registration.submittedAt ??= new Date().toISOString();
     } else {
       registration.submittedAt = undefined;
+      if (registration.reportedAt) registration.reportCorrectionRequired = true;
       registration.reportedAt = undefined;
     }
   } else if (createLink) {
@@ -505,46 +507,35 @@ export async function submitCheckInRegistration(
     (item) => item.tokenHash === tokenHash(token),
   );
   if (!registration || new Date(registration.expiresAt) < new Date())
-    throw new Error("This check-in link is no longer valid.");
+    throw new GuestSubmissionError("This check-in link is no longer valid.");
   if (
     !submittedCheckIn ||
     !submittedCheckOut ||
     submittedCheckOut <= submittedCheckIn
   )
-    throw new Error("Departure date must be after arrival date.");
+    throw new GuestSubmissionError("Departure date must be after arrival date.");
   if (!documentConfirmed)
-    throw new Error(
+    throw new GuestSubmissionError(
       "Please confirm that the document details match a valid identity document.",
     );
   const stay = data.stays.find((item) => item.id === registration.stayId);
-  if (!stay) throw new Error("This stay no longer exists.");
-  const storedExpectedGuestCount =
-    registration.expectedGuestCount ?? Math.min(4, Math.max(1, stay.guests));
-  const confirmedCount = stay.source === "manual" || stay.guestCountManuallySet;
-  const expectedGuestCount =
-    mode === "group" && !confirmedCount ? guests.length : storedExpectedGuestCount;
-  if (mode === "group" && guests.length !== expectedGuestCount)
-    throw new Error("The number of guests has changed. Please reload this form or contact your host.");
+  if (!stay) throw new GuestSubmissionError("This stay no longer exists.");
+  const expectedGuestCount = registration.expectedGuestCount ?? Math.min(4, Math.max(1, stay.guests));
   const currentGuests = registration.encryptedGuests
-    ? (JSON.parse(
-        decryptCheckInData(registration.encryptedGuests),
-      ) as CheckInGuest[])
+    ? (JSON.parse(decryptCheckInData(registration.encryptedGuests)) as CheckInGuest[])
     : [];
-  if (registration.submittedAt || (mode === "group" && currentGuests.length))
-    throw new Error("Guest details have already been saved. Please reload the form.");
-  const nextGuests =
-    mode === "individual" ? [...currentGuests, ...guests] : guests;
-  if (nextGuests.length > expectedGuestCount)
-    throw new Error(
-      "All guest places for this booking have already been completed.",
-    );
+  const nextGuests = appendGuestSubmission(currentGuests, guests, expectedGuestCount, Boolean(registration.submittedAt), mode);
+  // Shared dates cannot be changed by later guests (including after a host correction).
+  if (registration.submittedCheckIn && registration.submittedCheckOut &&
+      (submittedCheckIn !== registration.submittedCheckIn || submittedCheckOut !== registration.submittedCheckOut))
+    throw new GuestSubmissionError("The stay dates have already been confirmed. Please reload the form or contact your host.");
   registration.encryptedGuests = encryptCheckInData(JSON.stringify(nextGuests));
   registration.submittedCheckIn = submittedCheckIn;
   registration.submittedCheckOut = submittedCheckOut;
   registration.expectedGuestCount = expectedGuestCount;
   registration.documentConfirmedAt = new Date().toISOString();
   registration.submittedAt =
-    mode === "group" || nextGuests.length >= expectedGuestCount
+    nextGuests.length >= expectedGuestCount
       ? new Date().toISOString()
       : undefined;
   await writeData(data);
@@ -553,6 +544,26 @@ export async function submitCheckInRegistration(
     expectedGuestCount,
     complete: Boolean(registration.submittedAt),
   };
+}
+
+// An opaque version of the encrypted guest list prevents editing a shifted row from a stale screen.
+export const guestListRevision = (registration: CheckInRegistration) =>
+  createHash("sha256").update(registration.encryptedGuests ?? "").digest("hex");
+
+export async function correctCheckInGuest(id: string, index: number, revision: string, replacement?: CheckInGuest) {
+  const data = await readData();
+  const registration = (data.checkInRegistrations ?? []).find(item => item.id === id);
+  const stay = data.stays.find(item => item.id === registration?.stayId);
+  if (!registration || !stay || !registration.encryptedGuests)
+    throw new GuestCorrectionError("Záznam nebyl nalezen. Obnov stránku.");
+  if (revision !== guestListRevision(registration))
+    throw new GuestCorrectionError("Záznam se mezitím změnil. Obnov stránku a zkus to znovu.");
+  const guests = JSON.parse(decryptCheckInData(registration.encryptedGuests)) as CheckInGuest[];
+  const expected = registration.expectedGuestCount ?? Math.min(4, Math.max(1, stay.guests));
+  const next = correctGuest(guests, index, replacement);
+  registration.encryptedGuests = encryptCheckInData(JSON.stringify(next));
+  updateRegistrationAfterCorrection(registration, next.length, expected, !replacement, new Date());
+  await writeData(data);
 }
 
 export async function getCheckInRegistrations() {
@@ -585,6 +596,8 @@ export async function markCheckInReported(id: string) {
     (item) => item.id === id,
   );
   if (!registration) throw new Error("Záznam nebyl nalezen.");
+  if (!registration.submittedAt) throw new Error("Check-in není dokončený.");
   registration.reportedAt = new Date().toISOString();
+  registration.reportCorrectionRequired = undefined;
   await writeData(data);
 }

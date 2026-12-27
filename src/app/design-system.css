@@ -149,3 +149,28 @@
 .landing-card, .login-card { box-shadow: 0 3px 22px #172f250c; border-color: #e0e5e1; border-radius: 18px; }
 .landing-content .button, .login-card .button { background: #27604d; color: white; box-shadow: none; }
 .landing-content .button.secondary, .login-card .button.secondary { color: #194b3b; background: white; border: 1px solid #cfd9d2; }
+
+/* Owner-only guest corrections, with explicit confirmation for deletion. */
+.guest-row-actions { display: flex; flex-wrap: wrap; gap: 5px 10px; white-space: nowrap; }
+.guest-row-actions > button { border: 0; background: transparent; padding: 8px 0; font-size: 13px; font-weight: 650; color: var(--forest); }
+.guest-row-actions > .guest-action-delete { color: #a23b35; }
+.guest-row-actions > button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.guest-correction-dialog { width: min(660px, calc(100vw - 28px)); max-height: 90dvh; padding: 0; border: 1px solid #d5ded8; border-radius: 15px; color: var(--ink); background: white; box-shadow: 0 16px 70px #11281d40; white-space: normal; }
+.guest-correction-dialog::backdrop { background: #14251eb3; }
+.guest-correction-dialog form { display: grid; padding: 22px; gap: 17px; }
+.app-shell .guest-correction-dialog header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 0; border: 0; background: white; }
+.app-shell .guest-correction-dialog h2 { font-size: 23px; margin: 0 0 5px; letter-spacing: -.025em; color: var(--ink); }
+.app-shell .guest-correction-dialog header p { margin: 0; color: var(--muted); }
+.guest-dialog-close { color: var(--muted); background: #f3f5f3; border: 0; border-radius: 8px; width: 36px; height: 36px; font-size: 23px; }
+.guest-correction-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.guest-correction-fields label { display: grid; gap: 5px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.guest-correction-fields label.wide { grid-column: 1 / -1; }
+.guest-correction-fields input { width: 100%; padding: 9px 10px; }
+.app-shell .guest-correction-dialog footer { display: flex; justify-content: flex-end; gap: 8px; border: 0; padding: 0; background: white; }
+.app-shell .guest-delete-confirm { background: #a23b35 !important; color: white; }
+.guest-delete-warning, .guest-correction-error, .guest-correction-warning, .guest-correction-info { padding: 12px 14px; border-radius: 8px; background: #fff3e6; color: #764319; line-height: 1.55; margin: 0; font-size: 14px; }
+.guest-correction-error { color: #a23b35; background: #fff0ef; }
+.guest-correction-warning, .guest-correction-info { margin: 10px 16px; }
+.guest-correction-info { background: #edf4ef; color: #34594a; }
+.checkin-correction-note { background: #f0f5f1; color: #34594a; border-radius: 8px; padding: 11px 13px; font-size: 14px; }
+@media (max-width: 520px) { .guest-correction-fields { grid-template-columns: 1fr; }.guest-correction-dialog form { padding: 17px; }.app-shell .guest-correction-dialog footer { flex-wrap: wrap; }.app-shell .guest-correction-dialog footer .button { flex: 1; } }
