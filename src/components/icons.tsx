@@ -20,3 +20,6 @@ export const BookIcon = (props: IconProps) => <Icon {...props}><path d="M12 6c-3
 
 export const ShieldIcon = (props: IconProps) => <Icon {...props}><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></Icon>;
 export const CopyIcon = (props: IconProps) => <Icon {...props}><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></Icon>;
+
+export const PencilIcon = (props: IconProps) => <Icon {...props}><path d="m14 5 5 5M4 20l5-1 12-12a2.1 2.1 0 0 0-5-5L4 14l-1 7Z"/></Icon>;
+export const TrashIcon = (props: IconProps) => <Icon {...props}><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></Icon>;

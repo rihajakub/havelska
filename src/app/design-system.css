@@ -151,10 +151,21 @@
 .landing-content .button.secondary, .login-card .button.secondary { color: #194b3b; background: white; border: 1px solid #cfd9d2; }
 
 /* Owner-only guest corrections, with explicit confirmation for deletion. */
-.guest-row-actions { display: flex; flex-wrap: wrap; gap: 5px 10px; white-space: nowrap; }
-.guest-row-actions > button { border: 0; background: transparent; padding: 8px 0; font-size: 13px; font-weight: 650; color: var(--forest); }
+.guest-row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; white-space: nowrap; }
+.guest-row-actions-mobile { display: none; }
+.guest-row-actions > button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border: 1px solid #dfe6e2; border-radius: 8px; background: white; color: var(--forest); cursor: pointer; }
+.guest-row-actions > button svg { width: 18px; height: 18px; }
+.guest-row-actions > .guest-action-edit:hover { background: #e9f2ed; border-color: #b7d1c1; }
 .guest-row-actions > .guest-action-delete { color: #a23b35; }
-.guest-row-actions > button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.guest-row-actions > .guest-action-delete:hover { background: #fff0ef; border-color: #e8c1be; }
+.guest-row-actions > button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.house-book-table .house-book-action-cell { width: 106px; min-width: 106px; text-align: right; vertical-align: middle; position: sticky; right: 0; background: white; border-left: 1px solid var(--line); }
+@media (max-width: 719px) {
+  .house-book-table .house-book-action-cell { display: none; }
+  .guest-row-actions-mobile { display: flex; justify-content: flex-start; margin-top: 5px; }
+  .guest-row-actions-mobile > button { width: 44px; height: 44px; }
+}
+@media print { .house-book-table .house-book-action-cell, .guest-row-actions { display: none !important; } }
 .guest-correction-dialog { width: min(660px, calc(100vw - 28px)); max-height: 90dvh; padding: 0; border: 1px solid #d5ded8; border-radius: 15px; color: var(--ink); background: white; box-shadow: 0 16px 70px #11281d40; white-space: normal; }
 .guest-correction-dialog::backdrop { background: #14251eb3; }
 .guest-correction-dialog form { display: grid; padding: 22px; gap: 17px; }

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { saveGuestCorrection } from "@/app/actions";
 import { FormSubmitButton } from "./form-submit-button";
+import { PencilIcon, TrashIcon } from "./icons";
 import type { CheckInGuest } from "@/domain/types";
 
 const fields: Array<{ key: keyof CheckInGuest; label: string; type?: string; wide?: boolean }> = [
@@ -13,17 +14,17 @@ const fields: Array<{ key: keyof CheckInGuest; label: string; type?: string; wid
   { key: "foreignAddress", label: "Úplná adresa bydliště", wide: true }, { key: "purposeOfStay", label: "Účel pobytu", wide: true },
 ];
 
-export function GuestRowActions({ guest, index, registrationId, revision, reported }: {
-  guest: CheckInGuest; index: number; registrationId: string; revision: string; reported: boolean;
+export function GuestRowActions({ guest, index, registrationId, revision, reported, placement = "desktop" }: {
+  guest: CheckInGuest; index: number; registrationId: string; revision: string; reported: boolean; placement?: "mobile" | "desktop";
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [operation, setOperation] = useState<"edit" | "delete">("edit");
   const [state, action, pending] = useActionState(saveGuestCorrection, { error: "", success: false });
   useEffect(() => { if (state.success) dialog.current?.close(); }, [state.success]);
   const open = (mode: "edit" | "delete") => { setOperation(mode); dialog.current?.showModal(); };
-  return <div className="guest-row-actions print-hide">
-    <button className="guest-action-edit" type="button" onClick={() => open("edit")}>Upravit</button>
-    <button className="guest-action-delete" type="button" onClick={() => open("delete")}>Smazat</button>
+  return <div className={`guest-row-actions guest-row-actions-${placement} print-hide`}>
+    <button className="guest-action-edit" type="button" title="Upravit údaje" aria-label="Upravit údaje hosta" onClick={() => open("edit")}><PencilIcon/></button>
+    <button className="guest-action-delete" type="button" title="Smazat hosta" aria-label="Smazat hosta" onClick={() => open("delete")}><TrashIcon/></button>
     <dialog ref={dialog} className="guest-correction-dialog" onCancel={event => { if (pending) event.preventDefault(); }}>
       <form action={action} key={operation}>
         <input type="hidden" name="registrationId" value={registrationId}/><input type="hidden" name="revision" value={revision}/><input type="hidden" name="index" value={index}/><input type="hidden" name="operation" value={operation}/>
