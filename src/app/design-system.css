@@ -185,3 +185,17 @@
 .guest-correction-info { background: #edf4ef; color: #34594a; }
 .checkin-correction-note { background: #f0f5f1; color: #34594a; border-radius: 8px; padding: 11px 13px; font-size: 14px; }
 @media (max-width: 520px) { .guest-correction-fields { grid-template-columns: 1fr; }.guest-correction-dialog form { padding: 17px; }.app-shell .guest-correction-dialog footer { flex-wrap: wrap; }.app-shell .guest-correction-dialog footer .button { flex: 1; } }
+
+/* The calendar import belongs at the top of the primary reservations view. */
+.dashboard-sync { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; min-width: 220px; max-width: 340px; }
+.dashboard-sync form { margin: 0; }
+.dashboard-sync .button { display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+.dashboard-sync-status { display: grid; gap: 3px; font-size: 12px; line-height: 1.4; color: var(--muted); text-align: right; }
+.dashboard-sync-status small { font-size: 11px; }
+.dashboard-sync-status .sync-done { color: #27604d; }
+.dashboard-sync-status .sync-failed { color: #a23b35; }
+@media (max-width: 719px) {
+  .dashboard-sync { align-items: stretch; width: 100%; max-width: none; min-width: 0; }
+  .dashboard-sync .button { width: 100%; }
+  .dashboard-sync-status { text-align: left; }
+}

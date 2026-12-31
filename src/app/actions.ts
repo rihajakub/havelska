@@ -193,7 +193,7 @@ export async function syncAirbnbCalendar() {
   revalidatePath("/dashboard");
   revalidatePath("/pobyty");
   revalidatePath("/cizinecka-policie");
-  redirect("/dashboard#calendar");
+  redirect("/dashboard");
 }
 
 export async function createCheckInLink(formData: FormData) {

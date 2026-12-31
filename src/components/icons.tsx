@@ -23,3 +23,5 @@ export const CopyIcon = (props: IconProps) => <Icon {...props}><rect x="8" y="8"
 
 export const PencilIcon = (props: IconProps) => <Icon {...props}><path d="m14 5 5 5M4 20l5-1 12-12a2.1 2.1 0 0 0-5-5L4 14l-1 7Z"/></Icon>;
 export const TrashIcon = (props: IconProps) => <Icon {...props}><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></Icon>;
+
+export const RefreshIcon = (props: IconProps) => <Icon {...props}><path d="M20 11a8 8 0 0 0-13.7-5.7L3 9m0-5v5h5m-4 4a8 8 0 0 0 13.7 5.7L21 15m0 5v-5h-5"/></Icon>;

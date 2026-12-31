@@ -22,6 +22,7 @@ const ready = new Promise((resolve, reject) => {
 const expectations = [
   ["/", "Quiet 2BR Old Town Apartment"],
   ["/dashboard", "Rezervace a check-in"],
+  ["/dashboard", "Synchronizovat Airbnb"],
   ["/pobyty", "Žádný aktuální ani budoucí pobyt"],
   ["/poplatky", "Poplatky z pobytu"],
   ["/guest-info", "A few important house rules"],

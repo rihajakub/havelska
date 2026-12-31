@@ -2,7 +2,7 @@ import Link from "next/link";
 import { UpcomingStays } from "@/components/upcoming-stays";
 import { syncAirbnbCalendar } from "@/app/actions";
 import { FormSubmitButton } from "@/components/form-submit-button";
-import { ArrowIcon, CalendarIcon, UsersIcon, WalletIcon, ShieldIcon } from "@/components/icons";
+import { ArrowIcon, CalendarIcon, UsersIcon, WalletIcon, ShieldIcon, RefreshIcon } from "@/components/icons";
 import { getAppData, getCheckInRegistrations } from "@/data/repository";
 import { buildMonthlyTaxReports } from "@/domain/tax-report";
 import type { Stay } from "@/domain/types";
@@ -104,6 +104,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <h1>Rezervace</h1>
           <p>Check-in a evidence hostů na jednom místě.</p>
         </div>
+        <div className="dashboard-sync" id="airbnb-sync">
+          <form action={syncAirbnbCalendar}><FormSubmitButton className="button" pendingText="Synchronizuji…"><RefreshIcon width={18} height={18}/>Synchronizovat Airbnb</FormSubmitButton></form>
+          <div className="dashboard-sync-status" role="status">
+            {data.airbnbSync?.error ? <><strong className="sync-failed">Synchronizace se nezdařila</strong><small>{data.airbnbSync.error} Poslední načtené pobyty zůstaly zachované.</small></> : data.airbnbSync?.lastSuccessAt ? <><strong className="sync-done">✓ Synchronizováno {new Intl.DateTimeFormat("cs-CZ", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Prague" }).format(new Date(data.airbnbSync.lastSuccessAt))}</strong>{data.airbnbSync.reservations !== undefined && <small>Rezervací v Airbnb kalendáři: {data.airbnbSync.reservations}</small>}</> : <small>Poslední synchronizace zatím není evidovaná.</small>}
+          </div>
+        </div>
       </section>
       <nav className="dashboard-shortcuts" aria-label="Správa apartmánu">
         <Link href="#upcoming-stays"><span className="shortcut-icon"><CalendarIcon/></span><span className="shortcut-label">Čeká na check-in</span><strong>{registrationError ? "—" : waitingForGuest}</strong><small>Spravovat rezervace <ArrowIcon/></small></Link>
@@ -144,7 +150,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             Celý kalendář <ArrowIcon />
           </Link>
         </div>
-        <div className="sync-status" role="status"><div><strong>{data.airbnbSync?.lastSuccessAt ? `Synchronizováno ${new Intl.DateTimeFormat("cs-CZ", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Prague" }).format(new Date(data.airbnbSync.lastSuccessAt))}` : "Poslední synchronizace zatím není evidovaná"}</strong>{data.airbnbSync?.error && <p className="tax-warning">{data.airbnbSync.error} Poslední načtené pobyty zůstávají zobrazené.</p>}</div><form action={syncAirbnbCalendar}><FormSubmitButton className="button secondary" pendingText="Synchronizuji…">Synchronizovat Airbnb</FormSubmitButton></form></div>
         <div className="calendar-scroll">
           <div className="dashboard-bubble-calendar">
             <div className="bubble-weekdays">
@@ -198,7 +203,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <div className="calendar-empty">
             <strong>Žádné pobyty v kalendáři</strong>
             <span>
-              Přidej pobyt ručně nebo synchronizuj Airbnb v detailu pobytů.
+              Synchronizuj Airbnb tlačítkem v horní části přehledu.
             </span>
           </div>
         )}
