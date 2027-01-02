@@ -1,4 +1,4 @@
-import { groupTaxNightsByMonth } from "./tax";
+import { groupTaxDaysByMonth } from "./tax";
 import type { CheckInGuest, Stay } from "./types";
 
 export const LOCAL_TAX_RATE = 50;
@@ -17,8 +17,8 @@ export function ageOn(birthDate: string, date: string) {
   return age;
 }
 
-export function summarizeTaxGuests(stay: Stay, guests: GuestEvidence["guests"] = [], registration?: Pick<GuestEvidence, "submittedAt" | "expectedGuestCount">) {
-  const ages = guests.map(guest => ageOn(guest.birthDate, stay.checkIn));
+export function summarizeTaxGuests(stay: Stay, guests: GuestEvidence["guests"] = [], registration?: Pick<GuestEvidence, "submittedAt" | "expectedGuestCount">, taxDate = stay.checkIn) {
+  const ages = guests.map(guest => ageOn(guest.birthDate, taxDate));
   const automaticMinors = ages.filter(age => age < 18).length;
   const knownAdults = ages.filter(age => age >= 18).length;
   // Airbnb imports default to four guests until the host confirms the actual count.
@@ -36,11 +36,15 @@ export function summarizeTaxGuests(stay: Stay, guests: GuestEvidence["guests"] =
 
 export function buildMonthlyTaxReports(stays: Stay[], evidence: GuestEvidence[]) {
   const guestsByStay = new Map(evidence.map(item => [item.stayId, item]));
-  return new Map([...groupTaxNightsByMonth(stays).entries()].map(([month, entries]) => {
-    const rows = entries.map(({ stay, nights }) => {
+  return new Map([...groupTaxDaysByMonth(stays).entries()].map(([month, entries]) => {
+    const rows = entries.map(({ stay, dates }) => {
       const item = guestsByStay.get(stay.id);
-      const counts = summarizeTaxGuests(stay, item?.guests, item);
-      return { stay, nights, ...counts, amount: counts.chargeableGuests * nights * LOCAL_TAX_RATE };
+      const daily = dates.map(date => summarizeTaxGuests(stay, item?.guests, item, date));
+      const counts = daily[0];
+      const chargeablePersonDays = daily.reduce((sum, day) => sum + day.chargeableGuests, 0);
+      const minorPersonDays = daily.reduce((sum, day) => sum + day.automaticMinors, 0);
+      const otherExemptPersonDays = daily.reduce((sum, day) => sum + day.manualExemptions, 0);
+      return { stay, dates, days: dates.length, ...counts, complete: daily.every(day => day.complete), chargeablePersonDays, minorPersonDays, otherExemptPersonDays, amount: chargeablePersonDays * LOCAL_TAX_RATE };
     });
     return [month, { rows, total: rows.reduce((sum, row) => sum + row.amount, 0), complete: rows.every(row => row.complete) }] as const;
   }));

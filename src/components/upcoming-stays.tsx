@@ -4,8 +4,7 @@ import { updateGuests } from "@/app/actions";
 import { CopyCheckInLinkButton } from "./copy-checkin-link-button";
 import { FormSubmitButton } from "./form-submit-button";
 import type { getCheckInRegistrations } from "@/data/repository";
-import { LOCAL_TAX_RATE, summarizeTaxGuests } from "@/domain/tax-report";
-import { splitStayNightsByMonth } from "@/domain/tax";
+import { buildMonthlyTaxReports, summarizeTaxGuests } from "@/domain/tax-report";
 import type { Stay } from "@/domain/types";
 
 type RegistrationItem = Awaited<ReturnType<typeof getCheckInRegistrations>>[number];
@@ -59,8 +58,8 @@ function ReservationCard({ stay, item, origin, error, archived }: {
   const linkedCountMatches = expected === stay.guests;
   const complete = Boolean(item?.registration.submittedAt && completed === stay.guests && linkedCountMatches);
   const counts = summarizeTaxGuests(stay, item?.guests, item?.registration);
-  const monthNights = [...splitStayNightsByMonth(stay)];
-  const amount = monthNights.reduce((sum, [, nights]) => sum + nights * counts.chargeableGuests * LOCAL_TAX_RATE, 0);
+  const monthReports = [...buildMonthlyTaxReports([stay], item ? [{ ...item.registration, stayId: stay.id, guests: item.guests }] : [])];
+  const amount = monthReports.reduce((sum, [, report]) => sum + report.total, 0);
   const stayId = encodeURIComponent(stay.id);
   const proposedCount = Math.max(counts.expectedGuests, completed);
   const canEdit = !error && proposedCount <= 4;
@@ -107,7 +106,7 @@ function ReservationCard({ stay, item, origin, error, archived }: {
       </div>
       <nav className="reservation-links" aria-label="Detail rezervace">
         <Link href={`/domovni-kniha?stay=${stayId}`}>Údaje hostů ({completed})</Link>
-        {monthNights.map(([month]) => <Link key={month} href={`/poplatky#tax-${month}`}>Poplatek za {monthName.format(new Date(`${month}-01T12:00:00`))}</Link>)}
+        {monthReports.map(([month]) => <Link key={month} href={`/poplatky#tax-${month}`}>Poplatek za {monthName.format(new Date(`${month}-01T12:00:00`))}</Link>)}
       </nav>
     </article>
   );

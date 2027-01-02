@@ -44,3 +44,36 @@ test("započte všechny evidované hosty, když je rezervovaný počet příliš
   assert.equal(report.total, 300);
   assert.equal(report.complete, false);
 });
+
+
+test("silvestrovský pobyt rozdělí do měsíců, v každém odečte děti", () => {
+  const crossing = { ...stay, checkIn: "2026-12-30", checkOut: "2027-01-04", guests: 4 };
+  const evidence = [{ stayId: stay.id, guests: [{ birthDate: "1990-01-01" }, { birthDate: "1995-01-01" }, { birthDate: "2015-01-01" }, { birthDate: "2018-01-01" }] }];
+  const reports = buildMonthlyTaxReports([crossing], evidence);
+  const dec = reports.get("2026-12")!, jan = reports.get("2027-01")!;
+  assert.equal(dec.rows[0].days, 1);
+  assert.equal(jan.rows[0].days, 4);
+  assert.equal(dec.rows[0].minorPersonDays, 2);
+  assert.equal(jan.rows[0].minorPersonDays, 8);
+  assert.equal(dec.total, 100);
+  assert.equal(jan.total, 400);
+});
+
+test("host, který během pobytu dosáhne 18 let, platí až ode dne narozenin", () => {
+  const reports = buildMonthlyTaxReports([stay], [{ stayId: stay.id, guests: [{ birthDate: "1990-01-01" }, { birthDate: "2008-10-03" }] }]);
+  const row = reports.get("2026-10")!.rows[0];
+  assert.equal(row.minorPersonDays, 1);
+  assert.equal(row.chargeablePersonDays, 5);
+  assert.equal(row.amount, 250);
+});
+
+test("prosincový souhrn: sedm pobytů, 65 zpoplatněných a 15 osvobozených osobodnů", () => {
+  const groups = [["03","06",4,0],["10","13",3,1],["15","19",2,1],["19","23",2,2],["23","26",4,0],["26","29",4,0],["30","04",4,0]] as const;
+  const stays = groups.map(([start,end,adults,minors],i) => ({ ...stay, id: `s${i}`, checkIn: `2026-12-${start}`, checkOut: i === 6 ? `2027-01-${end}` : `2026-12-${end}`, guests: adults + minors }));
+  const evidence = groups.map(([, ,adults,minors],i) => ({ stayId: `s${i}`, guests: [...Array.from({ length: adults }, () => ({ birthDate: "1990-01-01" })), ...Array.from({ length: minors }, () => ({ birthDate: "2015-01-01" }))] }));
+  const dec = buildMonthlyTaxReports(stays,evidence).get("2026-12")!;
+  assert.equal(dec.total, 3250);
+  assert.equal(dec.rows.reduce((sum,row) => sum + row.chargeablePersonDays, 0), 65);
+  assert.equal(dec.rows.reduce((sum,row) => sum + row.minorPersonDays, 0), 15);
+  assert.equal(dec.complete, true);
+});

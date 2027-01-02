@@ -73,7 +73,7 @@ export default async function LocalTaxPage() {
         <div>
           <h1>Poplatky z pobytu</h1>
           <p>
-            Praha 1: 50 Kč za zpoplatněnou osobu a noc. Děti do 18 let se automaticky odečítají podle data narození v domovní knize. Chybějící údaje jsou započtené jako odhad.
+            Praha 1: 50 Kč za osobu a započatý den mimo den příjezdu. Každý den patří do svého kalendářního měsíce. Děti do 18 let se automaticky odečítají podle data narození v domovní knize. Chybějící údaje jsou započtené jako odhad.
           </p>
         </div>
         <Link className="button secondary" href="/dashboard#upcoming-stays">Rezervace a check-in</Link>
@@ -125,7 +125,8 @@ export default async function LocalTaxPage() {
                     }).format(due)}
                     ).
                   </p>
-                  {report.rows.length > 0 && <p className="tax-person-nights">{report.rows.reduce((sum, row) => sum + row.nights * row.chargeableGuests, 0)} zpoplatněných osobonocí · {report.rows.reduce((sum, row) => sum + row.nights * row.automaticMinors, 0)} osobonocí dětí osvobozeno</p>}
+                  {report.rows.length > 0 && <p className="tax-person-nights">{report.rows.reduce((sum, row) => sum + row.chargeablePersonDays, 0)} zpoplatněných osobodnů · {report.rows.reduce((sum, row) => sum + row.minorPersonDays, 0)} osobodnů dětí osvobozeno</p>}
+                  {paid && <small>Částka je aktuální přepočet, nikoli potvrzení skutečně zaplacené částky.</small>}
                   {!report.complete && (
                     <p className="tax-warning">
                       Odhad: u některých pobytů chybí údaje všech hostů.
@@ -154,11 +155,12 @@ export default async function LocalTaxPage() {
                       <input type="hidden" name="stayId" value={row.stay.id} />
                       <span>
                         {date.format(fromIso(row.stay.checkIn))} –{" "}
-                        {date.format(fromIso(row.stay.checkOut))} · {row.nights}{" "}
-                        nocí · {row.chargeableGuests} zpoplatněno ·{" "}
+                        {date.format(fromIso(row.stay.checkOut))} · {row.days}{" "}
+                        dní v měsíci · {row.chargeablePersonDays} zpoplatněných osobodnů ·{" "}
                         {row.amount.toLocaleString("cs-CZ")} Kč
                         <small>
-                          {row.recordedGuests}/{row.expectedGuests} hostů v domovní knize · {row.knownAdults} dospělí · {row.automaticMinors} dětí
+                          Započteno {date.format(fromIso(row.dates[0]))}–{date.format(fromIso(row.dates[row.dates.length - 1]))} · {row.minorPersonDays} osvobozených osobodnů dětí{row.otherExemptPersonDays > 0 && ` · ${row.otherExemptPersonDays} dalších osvobozených osobodnů`}<br/>
+                          {row.recordedGuests}/{row.expectedGuests} hostů v domovní knize · {row.knownAdults} dospělí · {row.automaticMinors} dětí (k prvnímu dni výpočtu)
                           {row.missingAges > 0 && ` · ${row.missingAges} bez data narození`}
                           {row.recordedGuests > row.expectedGuests && " · ověř počet rezervovaných hostů"}
                           <br/>
